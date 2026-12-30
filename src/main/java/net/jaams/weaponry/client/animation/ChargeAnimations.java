@@ -253,6 +253,8 @@ public final class ChargeAnimations {
             s.string = data.string;
         if (data.stages != null && data.stages.length == 2)
             s.stages = data.stages;
+        if (s.helpHand != null)
+            s.helpHand = or(data.help_hand, s.helpHand);
         if (data.pull_place != null && data.pull_place.length == 2)
             s.pullPlace = data.pull_place;
     }

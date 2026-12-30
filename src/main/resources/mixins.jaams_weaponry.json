@@ -83,6 +83,7 @@
         "access.MinecraftAccessor",
         "access.ModelPartAccessorMixin",
         "client.ArrowRendererMixin",
+        "client.LocalPlayerRandomMixin",
         "client.ItemInHandRendererMixin",
     "client.ItemRendererMixin",
         "client.PlayerModelPoseMixin",

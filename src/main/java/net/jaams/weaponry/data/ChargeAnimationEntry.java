@@ -14,6 +14,7 @@ public class ChargeAnimationEntry {
     public Float shake = null;
     public Float ticks = null;
     public Boolean throw_motion = null;
+    public float[] help_hand = null;
     public float[] grip = null;
     public float[] string = null;
     public float[] pull_arm = null;

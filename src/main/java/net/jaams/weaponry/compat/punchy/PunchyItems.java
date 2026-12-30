@@ -76,6 +76,8 @@ final class PunchyItems {
     private static final float TOUCH = 0.004F;
     private static final float INSIDE = 0.03F;
     private static final float STRING_INSIDE = 0.09F;
+    private static final float BELOW = 0.75F;
+    private static final float BEHIND = 0.25F;
     private static final long DRAWN_NANOS = 500_000_000L;
     private static final long GUARD_HOLD_NANOS = 150_000_000L;
 
@@ -124,6 +126,7 @@ final class PunchyItems {
         final Matrix4f pulled = new Matrix4f();
         long pullTime;
         Item pulledItem = Items.AIR;
+        float loose = 1.0F;
         Item other = Items.AIR;
         boolean thrown;
         int throwCount;
@@ -156,6 +159,7 @@ final class PunchyItems {
         int near;
         boolean carried;
         int posedFrame = -9;
+        boolean returns;
         long helpedTime;
         boolean hidden;
 
@@ -192,6 +196,7 @@ final class PunchyItems {
 
     private static final Matrix4f[] GUN = {new Matrix4f(), new Matrix4f()};
     private static final int[] GUN_FRAME = {-9, -9};
+    private static final Item[] GUN_ITEM = {Items.AIR, Items.AIR};
     private static final int[] DRAWN_FRAME = {-9, -9};
 
     private PunchyItems() {
@@ -373,6 +378,7 @@ final class PunchyItems {
         pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
         GUN[hand.ordinal()].set(pose.last().pose());
         GUN_FRAME[hand.ordinal()] = PunchyAnimationCompat.frame();
+        GUN_ITEM[hand.ordinal()] = stack.getItem();
         if (!GunSystemClientConfig.GUN_SHOT_ANIMATION.get()) {
             pose.mulPose(Axis.XP.rotationDegrees(-settings.modelAngle));
             return;
@@ -439,7 +445,12 @@ final class PunchyItems {
             state.helpedTime = 0L;
             state.rested = false;
             state.restedItem = false;
+            state.returns = false;
         }
+        if (returned)
+            state.returns = true;
+        else if (!PunchyAnimationCompat.isReturning())
+            state.returns = false;
         boolean active = true;
         boolean carrying = isCarrying(player, hand);
         boolean follows = stack.isEmpty() && isSupporting(player, hand);
@@ -472,14 +483,15 @@ final class PunchyItems {
             state.pulled.set(state.arm);
             state.pullTime = now;
             state.pulledItem = player.getItemInHand(GunAnimations.other(hand)).getItem();
-        } else if (now - state.pullTime < LOOSE_NANOS
+        } else if (now - state.pullTime < LOOSE_NANOS * state.loose
                 && player.getItemInHand(GunAnimations.other(hand)).is(state.pulledItem)) {
             state.arm.set(state.pulled).translateLocal(0.0F, 0.0F,
-                    ChargePose.recoil((now - state.pullTime) / 5.0E7F));
+                    state.loose * ChargePose.recoil((now - state.pullTime) / 5.0E7F));
             state.posesItem = false;
             action = "pull";
         } else if (stack.isEmpty() && isSupporting(player, hand)) {
             active = support(player, hand, leftArm, partialTick, state);
+            state.loose = 1.0F;
             action = "support";
         } else if (thrust != null) {
             thrust(player, stack, leftArm, thrust, side, state);
@@ -502,8 +514,10 @@ final class PunchyItems {
         boolean hurry = (changing || occupied || other || player.swinging) && now - state.thrownEnd > CONFIRM_NANOS;
         state.hold.update(active, !state.hidden && hurry,
                 Math.min(seconds, 0.05F) * pace);
-        if (returned && active)
+        if (active && (returned || state.returns && action.equals("support"))) {
             state.hold.take();
+            state.returns = false;
+        }
         state.posedFrame = PunchyAnimationCompat.frame();
 
         if (state.hidden) {
@@ -515,7 +529,7 @@ final class PunchyItems {
                 return true;
             }
             state.helpedTime = now;
-            out.set(blend(new Matrix4f(state.arm).translateLocal(0.0F, -0.75F, 0.25F), state.arm, state.hold.pose()));
+            out.set(blend(new Matrix4f(state.arm).translateLocal(0.0F, -BELOW, BEHIND * state.loose), state.arm, state.hold.pose()));
             state.drawn.set(out);
             return out.isFinite();
         }
@@ -724,10 +738,12 @@ final class PunchyItems {
 
     private static boolean isPulling(Player player, InteractionHand hand) {
         InteractionHand weapon = GunAnimations.other(hand);
-        if (!isCharging(player, weapon))
-            return false;
         ChargePose.Settings settings = settingsOf(player, weapon);
-        return settings != null && settings.grip != null;
+        if (settings == null)
+            return false;
+        if (settings.grip == null && settings.helpHand != null && ARMS[weapon.ordinal()].isThrowing(System.nanoTime()))
+            return true;
+        return isCharging(player, weapon) && (settings.grip != null || settings.helpHand != null);
     }
 
     static boolean lift(Player player, InteractionHand hand, boolean leftArm, Matrix4f out) {
@@ -759,12 +775,13 @@ final class PunchyItems {
             state.other = player.getItemInHand(GunAnimations.other(hand)).getItem();
             state.throwCount = stack.getCount();
         } else if (state.charge != null && state.throwTime == 0L) {
+            boolean stocked = player.getAbilities().instabuild;
             boolean flies = state.charge.grip == null && ChargeAnimations.isThrown(state.chargeStack, state.chargeTicks);
             boolean kicks = state.chargeTicks >= MIN_THROW_TICKS && !isLoose(state.charge);
             if ((flies || kicks) && state.charge.throwHand != null && stays && (stack.isEmpty() || stack.is(state.held))) {
                 state.throwTime = now;
-                state.thrown = flies;
-                if (flies) {
+                state.thrown = flies && !stocked;
+                if (state.thrown) {
                     state.thrownItem = state.chargeStack.getItem();
                     state.thrownTime = now;
                 }
@@ -775,8 +792,7 @@ final class PunchyItems {
             long gone = now - state.throwTime;
             if (state.thrown && gone >= RELEASE_NANOS && stack.is(state.thrownItem))
                 state.flown = true;
-            boolean taken = !state.thrown || player.getAbilities().instabuild || !stack.is(state.thrownItem)
-                    || stack.getCount() < state.throwCount;
+            boolean taken = !state.thrown || !stack.is(state.thrownItem) || stack.getCount() < state.throwCount;
             if (stays && gone < THROW_NANOS + (taken ? 0L : CONFIRM_NANOS))
                 return;
             if (state.thrown)
@@ -869,6 +885,11 @@ final class PunchyItems {
     private static void pull(Player player, InteractionHand hand, float side, float partialTick, Arm state) {
         ItemStack weapon = player.getItemInHand(GunAnimations.other(hand));
         ChargePose.Settings settings = settingsOf(player, GunAnimations.other(hand));
+        if (settings.grip == null) {
+            help(player, GunAnimations.other(hand), settings, side, partialTick, state);
+            return;
+        }
+        state.loose = 1.0F;
         ChargePose.Frame frame = ChargePose.sample(settings, player.getTicksUsingItem() + partialTick, -1.0F,
                 player.tickCount + partialTick);
         float other = -side;
@@ -885,6 +906,21 @@ final class PunchyItems {
         } else {
             aside(player, state.arm, fingers, way.negate(), -STRING_INSIDE, side, false);
         }
+        state.posesItem = false;
+    }
+
+    private static void help(Player player, InteractionHand weapon, ChargePose.Settings settings, float side,
+            float partialTick, Arm state) {
+        Arm first = ARMS[weapon.ordinal()];
+        boolean charging = isCharging(player, weapon);
+        ChargePose.Frame frame = ChargePose.sample(settings,
+                charging ? player.getTicksUsingItem() + partialTick : first.chargeTicks,
+                charging ? -1.0F : (System.nanoTime() - first.throwTime) / 5.0E7F, player.tickCount + partialTick);
+        float other = -side;
+        point(state.arm, new Vector3f((frame.hand[0] + settings.helpHand[0]) * other,
+                frame.hand[1] + settings.helpHand[1], frame.hand[2] + settings.helpHand[2]),
+                new Vector3f(settings.pullArm[0] * other, settings.pullArm[1], settings.pullArm[2]));
+        state.loose = 0.25F;
         state.posesItem = false;
     }
 
@@ -1057,7 +1093,8 @@ final class PunchyItems {
 
     private static boolean support(Player player, InteractionHand freeHand, boolean leftArm, float partialTick, Arm state) {
         InteractionHand hand = GunAnimations.other(freeHand);
-        if (PunchyAnimationCompat.frame() - GUN_FRAME[hand.ordinal()] > 2)
+        if (PunchyAnimationCompat.frame() - GUN_FRAME[hand.ordinal()] > 2 && (!state.returns
+                || !player.getItemInHand(hand).is(GUN_ITEM[hand.ordinal()]) || PunchyAnimationCompat.isChanging(hand)))
             return false;
         GunAnimation.Settings settings = GunAnimations.contextSettings(player, hand, player.getItemInHand(hand));
         GunAnimation.Frame frame = GunAnimations.sample(player, hand, settings, partialTick);

@@ -40,6 +40,7 @@ public final class ChargePose {
         public boolean pullOver;
         public float weight;
         public int pulls = 1;
+        public float[] helpHand;
 
         private Settings(String pose) {
             this.pose = pose;
@@ -95,20 +96,26 @@ public final class ChargePose {
                 s.down = true;
                 s.depth = -0.03F;
             }
-            case "STAR", "GIANT_STAR" -> {
+            case "STAR" -> {
                 s.hand = v(0.27F, -0.19F, -0.84F);
                 s.arm = v(-0.10F, 0.74F, -0.66F);
                 s.point = v(-0.12F, 0.86F, -0.50F);
                 s.flat = v(-0.80F, 0.0F, 0.60F);
                 s.pull = v(0.10F, 0.09F, 0.16F);
                 s.depth = -0.06F;
-                if (pose.equals("GIANT_STAR")) {
-                    s.hand = v(0.31F, -0.33F, -0.90F);
-                    s.depth = -0.04F;
-                }
                 s.throwHand = v(0.08F, -0.26F, -1.02F);
                 s.throwArm = v(-0.16F, 0.16F, -1.0F);
                 s.throwPoint = v(-0.06F, 0.04F, -1.0F);
+            }
+            case "GIANT_STAR" -> {
+                s.hand = v(0.28F, -0.38F, -1.22F);
+                s.arm = v(0.0F, 0.90F, -0.40F);
+                s.point = v(0.24F, 0.85F, 0.50F);
+                s.flat = v(1.0F, 0.0F, -0.65F);
+                s.pull = v(0.05F, 0.08F, 0.16F);
+                s.throwHand = v(0.08F, -0.26F, -1.02F);
+                s.throwPoint = v(-0.12F, 0.02F, -1.0F);
+                s.depth = 0.29F;
             }
             case "RING", "BOOMERANG" -> {
                 s.hand = v(0.05F, -0.27F, -0.72F);
@@ -146,14 +153,16 @@ public final class ChargePose {
                 s.throwPoint = v(-0.80F, 0.20F, -0.60F);
             }
             case "SLINGSHOT" -> {
-                s.hand = v(0.17F, -0.44F, -0.82F);
-                s.arm = v(-0.12F, 0.62F, -0.78F);
-                s.point = v(-0.06F, 1.0F, -0.12F);
-                s.flat = v(-0.16F, 0.0F, 1.0F);
-                s.pull = v(-0.03F, 0.12F, 0.06F);
-                s.throwHand = v(0.14F, -0.30F, -0.88F);
-                s.throwArm = v(-0.12F, 0.56F, -0.82F);
-                s.throwPoint = v(-0.05F, 0.92F, -0.42F);
+                s.hand = v(0.07F, -0.72F, -1.00F);
+                s.arm = v(-0.22F, 0.60F, -0.78F);
+                s.point = v(-0.05F, 1.0F, -0.12F);
+                s.flat = v(-0.10F, 0.0F, 1.0F);
+                s.pull = v(-0.03F, 0.10F, 0.05F);
+                s.throwHand = v(0.08F, -0.66F, -1.06F);
+                s.throwArm = v(-0.22F, 0.54F, -0.82F);
+                s.throwPoint = v(-0.04F, 0.92F, -0.42F);
+                s.helpHand = v(-0.11F, 0.04F, 0.05F);
+                s.pullArm = v(0.62F, 0.45F, -0.66F);
                 s.ticks = 20.0F;
             }
             case "BOW" -> {

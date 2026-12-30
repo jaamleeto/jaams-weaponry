@@ -79,6 +79,10 @@ public final class PunchyAnimationCompat {
     private static int frame;
     private static boolean away;
     private static final boolean[] RETURNED = new boolean[2];
+    private static final int RETURN_FRAMES = 10;
+    private static final int MISSED_FRAMES = 3;
+    private static int returnFrame = -99;
+    private static int passFrame;
     private static final Item[] HELD = new Item[2];
     private static final long[] HELD_SINCE = new long[2];
     private static final Matrix4f[] REST = {new Matrix4f(), new Matrix4f()};
@@ -111,13 +115,28 @@ public final class PunchyAnimationCompat {
             away = true;
         } else if (away) {
             away = false;
-            for (int i = 0; i < 2; i++) {
-                RETURNED[i] = true;
-                LAST_POSED[i] = 0L;
-                ARM_TIME[i] = 0L;
-                REST_TIME[i] = 0L;
-            }
+            comeBack();
         }
+    }
+
+    private static void comeBack() {
+        returnFrame = frame;
+        for (int i = 0; i < 2; i++) {
+            RETURNED[i] = true;
+            LAST_POSED[i] = 0L;
+            ARM_TIME[i] = 0L;
+            REST_TIME[i] = 0L;
+        }
+    }
+
+    static boolean isReturning() {
+        return frame - returnFrame < RETURN_FRAMES;
+    }
+
+    private static void startPass() {
+        if (frame - passFrame > MISSED_FRAMES)
+            comeBack();
+        passFrame = frame;
     }
 
     private static void updateHeld() {
@@ -216,6 +235,8 @@ public final class PunchyAnimationCompat {
                                 onFrame.getParameterTypes()[2], moment, (proxy, method, args) -> {
                                     if (moment.equals("end"))
                                         drawMissing();
+                                    else
+                                        startPass();
                                     inPass = moment.equals("start");
                                     passTime = System.nanoTime();
                                     return null;
@@ -297,7 +318,7 @@ public final class PunchyAnimationCompat {
         int index = hand.ordinal();
         long now = System.nanoTime();
         LAST_POSED[index] = now;
-        boolean returned = RETURNED[index];
+        boolean returned = RETURNED[index] && isReturning();
         RETURNED[index] = false;
         ItemStack stack = player.getItemInHand(hand);
         AssaultAnimations.Moment cut = stack.isEmpty() || ModGuns.isGun(stack)
