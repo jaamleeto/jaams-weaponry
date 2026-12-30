@@ -1,0 +1,42 @@
+{
+    "target": [
+        "#jaams_weaponry:item/rifles"
+    ],
+    "priority": -10,
+    "condition_mode": "and",
+    "conditions": [],
+    "gun": {
+        "gun_enabled": true,
+        "gun_type": "GUN",
+        "slot_limits": {
+            "1": 8
+        }
+    },
+    "shoot": {
+        "damage_modifier": 9.0,
+        "knockback_modifier": 0.2,
+        "piercing_modifier": 1,
+        "projectile_speed": 6.5,
+        "cooldown": 55.0,
+        "offhand_cooldown": 20.0,
+        "recoil_distance": 0.8,
+        "crouch_recoil_reduction": 0.6,
+        "vertical_recoil_multiplier": 0.35,
+        "xrot_recoil_intensity": 2.75,
+        "shake_intensity": 1.0,
+        "shake_reset_delay": 6
+    },
+    "sound": {
+        "shoot_sound": "jaams_weaponry:pistol_muzzle_shoot",
+        "after_shoot_sound": "jaams_weaponry:shotgun_after_shoot",
+        "sound_pitch": 0.85,
+        "after_shot_delay": 20
+    },
+    "particle": {
+        "shot_size": 1.0,
+        "shot_distance": 1.5
+    },
+    "animation": {
+        "preset": "RIFLE"
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "required": true,
+    "package": "net.jaams.weaponry.mixins",
+    "compatibilityLevel": "JAVA_17",
+    "refmap": "mixins.jaams_weaponry.refmap.json",
+    "mixins": [
+        "compat.EpicFightGuardUseStartMixin",
+        "compat.EpicFightMobAttackMixin"
+    ],
+    "client": [
+        "compat.EpicFightGuardOffhandUseMixin",
+        "compat.EpicFightGuardStanceBlockMixin",
+        "compat.EpicFightOffhandRenderMixin",
+        "compat.EpicFightGuardMotionMixin",
+        "compat.EpicFightMobMotionMixin",
+        "compat.EpicFightModelAnimationMixin",
+        "compat.EpicFightFirstPersonRendererMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    },
+    "minVersion": "0.8"
+}

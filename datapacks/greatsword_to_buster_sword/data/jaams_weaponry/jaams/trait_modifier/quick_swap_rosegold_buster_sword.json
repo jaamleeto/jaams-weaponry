@@ -1,0 +1,17 @@
+﻿{
+    "target": [
+        "jaams_weaponry:rosegold_buster_sword"
+    ],
+    "enabled": true,
+    "priority": 0,
+    "active_traits": [
+        "quick_swap"
+    ],
+    "traits": {
+        "quick_swap": {
+            "target_item": "jaams_weaponry:rosegold_greatsword",
+            "activation_mode": "INSTANT_ON_RIGHT_CLICK",
+            "sound": "jaams_weaponry:switch"
+        }
+    }
+}

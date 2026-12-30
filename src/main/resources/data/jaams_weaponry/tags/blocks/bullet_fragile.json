@@ -1,0 +1,44 @@
+{
+  "replace": false,
+  "values": [
+    "#jaams_weaponry:sharpstone_can_breaks",
+    {
+      "id": "#forge:glass",
+      "required": false
+    },
+    {
+      "id": "#forge:glass_panes",
+      "required": false
+    },
+    "#minecraft:flower_pots",
+    "#minecraft:candles",
+    "#minecraft:candle_cakes",
+    "minecraft:decorated_pot",
+    "minecraft:ice",
+    "minecraft:frosted_ice",
+    "minecraft:glowstone",
+    "minecraft:sea_lantern",
+    "minecraft:redstone_lamp",
+    "minecraft:lantern",
+    "minecraft:soul_lantern",
+    "minecraft:end_rod",
+    "minecraft:melon",
+    "minecraft:pumpkin",
+    "minecraft:carved_pumpkin",
+    "minecraft:jack_o_lantern",
+    "minecraft:cocoa",
+    "minecraft:turtle_egg",
+    "minecraft:amethyst_cluster",
+    "minecraft:large_amethyst_bud",
+    "minecraft:medium_amethyst_bud",
+    "minecraft:small_amethyst_bud",
+    "minecraft:pointed_dripstone",
+    "minecraft:chorus_flower",
+    "minecraft:chorus_plant",
+    "minecraft:bamboo",
+    "minecraft:cactus",
+    "minecraft:cake",
+    "minecraft:skeleton_skull",
+    "minecraft:skeleton_wall_skull"
+  ]
+}

@@ -1,0 +1,29 @@
+﻿{
+    "conditions": [
+        {
+            "type": "forge:item_exists",
+            "item": "jaams_weaponry:copper_machete"
+        }
+    ],
+    "type": "minecraft:crafting_shaped",
+    "group": "machete",
+    "category": "equipment",
+    "pattern": [
+        "  a",
+        " a ",
+        "b  "
+    ],
+    "key": {
+        "a": {
+            "item": "minecraft:copper_ingot"
+        },
+        "b": {
+            "item": "jaams_weaponry:short_stick"
+        }
+    },
+    "result": {
+        "item": "jaams_weaponry:copper_machete",
+        "count": 1
+    }
+
+}

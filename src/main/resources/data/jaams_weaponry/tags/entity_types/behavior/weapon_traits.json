@@ -1,0 +1,34 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:skeleton",
+    "minecraft:stray",
+    "minecraft:wither_skeleton",
+    "minecraft:pillager",
+    "minecraft:vindicator",
+    "minecraft:illusioner",
+    "minecraft:piglin",
+    "minecraft:piglin_brute",
+    "minecraft:zombified_piglin",
+    "minecraft:husk",
+    "minecraft:drowned",
+    "minecraft:zombie",
+    "minecraft:zombie_villager",
+    {
+      "id": "takesapillage:archer",
+      "required": false
+    },
+    {
+      "id": "takesapillage:skirmisher",
+      "required": false
+    },
+    {
+      "id": "takesapillage:legioner",
+      "required": false
+    },
+    {
+      "id": "guardvillagers:guard",
+      "required": false
+    }
+  ]
+}

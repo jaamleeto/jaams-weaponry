@@ -1,0 +1,17 @@
+{
+    "target": [
+        "#jaams_weaponry:item/shotguns"
+    ],
+    "priority": -10,
+    "condition_mode": "and",
+    "conditions": [],
+    "gun": {
+        "gun_type": "SHOTGUN"
+    },
+    "animation": {
+        "preset": "SHOTGUN",
+        "empty_pose": "LOW_READY",
+        "sprint_pose": "HIGH_READY",
+        "action": "LEVER"
+    }
+}

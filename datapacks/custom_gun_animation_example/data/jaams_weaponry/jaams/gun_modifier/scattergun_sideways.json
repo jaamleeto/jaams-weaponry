@@ -1,0 +1,11 @@
+{
+    "target": ["#jaams_weaponry:item/scatterguns"],
+    "priority": -10,
+    "gun": {
+        "gun_type": "SCATTERGUN"
+    },
+    "animation": {
+        "pose": "SIDEWAYS",
+        "action": "TOSS"
+    }
+}

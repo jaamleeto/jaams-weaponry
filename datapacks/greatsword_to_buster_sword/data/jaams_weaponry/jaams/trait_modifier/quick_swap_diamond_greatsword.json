@@ -1,0 +1,17 @@
+﻿{
+    "target": [
+        "jaams_weaponry:diamond_greatsword"
+    ],
+    "enabled": true,
+    "priority": 0,
+    "active_traits": [
+        "quick_swap"
+    ],
+    "traits": {
+        "quick_swap": {
+            "target_item": "jaams_weaponry:diamond_buster_sword",
+            "activation_mode": "INSTANT_ON_RIGHT_CLICK",
+            "sound": "jaams_weaponry:switch"
+        }
+    }
+}

@@ -1,0 +1,30 @@
+{
+    "target": [
+        "jaams_weaponry:royal_rapier"
+    ],
+    "enabled": true,
+    "priority": 0,
+    "active_traits": [
+        "piercing_assault"
+    ],
+    "traits": {
+        "piercing_assault": {
+            "animation": {
+                "duration": 16,
+                "power": 1.1,
+                "camera_kick": 5.0,
+                "keyframes": [
+                    {
+                        "time": 0.45,
+                        "body_yaw": -8,
+                        "view_offset": [
+                            0,
+                            0,
+                            -0.05
+                        ]
+                    }
+                ]
+            }
+        }
+    }
+}
